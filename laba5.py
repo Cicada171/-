@@ -8,20 +8,16 @@ def mod_pow(base, exp, mod):
         base = (base * base) % mod
     return result
 
-
 def mod_inverse(a, m):
     old_r, r = a, m
     old_s, s = 1, 0
-
     while r != 0:
         q = old_r // r
         old_r, r = r, old_r - q * r
         old_s, s = s, old_s - q * s
-
     if old_s < 0:
         old_s += m
     return old_s
-
 
 class ElGamal:
     def __init__(self):
@@ -38,10 +34,8 @@ class ElGamal:
     def encode(self, m):
         y = self.public_key["y"]
         k = 178
-
         a = mod_pow(self.g, k, self.p)
         b = (mod_pow(y, k, self.p) * m) % self.p
-
         return a, b
 
     def decode(self, a, b):
@@ -59,57 +53,24 @@ class ElGamal:
     def decode_text(self, text):
         bytes_out = []
         for pair in text.split(";"):
-            if not pair:
-                continue
+            if not pair: continue
             a, b = map(int, pair.split(":"))
             m = self.decode(a, b)
             bytes_out.append(m)
         return bytes(bytes_out).decode("utf-8")
 
-
-
-def main():
+def run_lab5(text, action):
     elgamal = ElGamal()
     elgamal.generate_keys()
-
-    while True:
-        print("\n1 — Зашифровать")
-        print("2 — Расшифровать")
-        print("0 — Выход")
-
-        choice = input("Ваш выбор: ").strip()
-
-        if choice == "0":
-            print("Выход.")
-            break
-
-        elif choice == "1":
-            text = input("Введите текст: ")
-
+    
+    try:
+        if "зашифровать" in action.lower():
             encrypted = elgamal.encode_text(text)
-
-            print("\n Использованные ключи:")
-            print(f"Открытый ключ (y, g, p): "
-                  f"({elgamal.public_key['y']}, "
-                  f"{elgamal.public_key['g']}, "
-                  f"{elgamal.public_key['p']})")
-            print(f"Закрытый ключ x: {elgamal.private_key}")
-
-            print("\n Зашифрованный текст:")
-            print(encrypted)
-
-        elif choice == "2":
-            text = input("Введите зашифрованный текст: ")
-            try:
-                decrypted = elgamal.decode_text(text)
-                print("\n Расшифрованный текст:")
-                print(decrypted)
-            except Exception as e:
-                print("Ошибка:", e)
-
+            info = (f"Ключи: Публичный (y={elgamal.public_key['y']}, g={elgamal.g}, p={elgamal.p}), "
+                    f"Приватный (x={elgamal.private_key})")
+            return f"{info}\n\nЗашифрованный текст:\n{encrypted}"
         else:
-            print(" Неверный выбор")
-
-
-if __name__ == "__main__":
-    main()
+            decrypted = elgamal.decode_text(text)
+            return f"Расшифрованный текст:\n{decrypted}"
+    except Exception as e:
+        return f"Ошибка: {str(e)}"

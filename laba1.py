@@ -33,28 +33,19 @@ class SingleAlphabetReplacementCipher:
         text = text.lower()
         symbol_count = {}
         total_symbols = 0
-
         for c in text:
             if c in self.frequency:
                 symbol_count[c] = symbol_count.get(c, 0) + 1
                 total_symbols += 1
-
-        if total_symbols == 0:
-            return text  
-
-        
+        if total_symbols == 0: return text  
         for c in symbol_count:
             symbol_count[c] = (symbol_count[c] / total_symbols) * 100
-
         sorted_text_letters = sorted(symbol_count, key=lambda x: symbol_count[x], reverse=True)
         sorted_freq_letters = sorted(self.frequency, key=lambda x: self.frequency[x], reverse=True)
-
         key = {}
         for i in range(min(len(sorted_text_letters), len(sorted_freq_letters))):
             key[sorted_freq_letters[i]] = sorted_text_letters[i]
-
         return self.decode(text, key)
-
 
 def parse_key_input(key_input):
     key = {}
@@ -67,43 +58,19 @@ def parse_key_input(key_input):
     return key
 
 
-if __name__ == "__main__":
-    
-    lang = input("Выберите язык (en/ru): ").strip().lower()
+def run_lab1(lang, text, key_str, action):
     cipher = SingleAlphabetReplacementCipher(language=lang)
-
-   
-    text = input("Введите текст: ")
-
-    #
-    print("Введите ключ в формате 'а=о б=в':")
-    key_input = input().strip()
-    key = parse_key_input(key_input)
-
-    while True:
-        print("\nВыберите действие:")
-        print("1 - Шифровать текст")
-        print("2 - Дешифровать текст")
-        print("3 - Попытаться взломать текст ")
-        print("0 - Выйти")
-        action = input("Ваш выбор: ").strip()
-
-        if action == "0":
-            print("Выход из программы.")
-            break
-
-        if action == "1":
-            if not key:
-                print("Ключ не задан! Сначала введите ключ.")
-            else:
-                print("Закодированный текст:", cipher.encode(text, key))
-        elif action == "2":
-            if not key:
-                print("Ключ не задан! Сначала введите ключ.")
-            else:
-                print("Декодированный текст:", cipher.decode(text, key))
-        elif action == "3":
-            print("Попытка взлома текста:")
-            print("Результат:", cipher.break_cipher(text))
-        else:
-            print("Неверный выбор, попробуйте снова.")
+    key = parse_key_input(key_str)
+    
+    if action == "1 - Шифровать текст":
+        if not key: return "Ошибка: Ключ не задан!"
+        return f"Закодированный текст: {cipher.encode(text, key)}"
+    
+    elif action == "2 - Дешифровать текст":
+        if not key: return "Ошибка: Ключ не задан!"
+        return f"Декодированный текст: {cipher.decode(text, key)}"
+    
+    elif action == "3 - Попытаться взломать текст":
+        return f"Результат взлома: {cipher.break_cipher(text)}"
+    
+    return "Действие не выбрано"
